@@ -47,3 +47,28 @@ malloc_ptr = NULL; // Good practice to avoid dangling pointers
 | Flexibility  | Size must be known at compile time      | Size can be determined at runtime    |
 
 > In essence, malloc provides control and flexibility for managing memory beyond a function's scope, which is essential for data structures like linked lists or large buffers whose sizes aren't known beforehand
+
+## Key Takeaways
+
+| Expression   | Meaning                |
+| ------------ | ---------------------- |
+| `arr + i`    | address of element `i` |
+| `&arr[i]`    | address of element `i` |
+| `arr[i]`     | value of element `i`   |
+| `*(arr + i)` | value of element `i`   |
+
+- arr + i == &arr[i]
+- arr[i] ≡ \*(arr + i)
+- &arr[i] ≡ arr + i
+
+```c
+int arr[5];
+
+printf("%p\n", (void*)(arr + 2));
+printf("%p\n", (void*)&arr[2]);
+// This two has the same results
+// %p expects a void*
+// Always cast pointers to (void *) when printing with %p.
+```
+
+- int **arr; // arr is a pointer to a pointer to an int
