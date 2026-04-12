@@ -1,0 +1,62 @@
+# Kubernetes Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: secure-web-app
+spec:
+  replicas: 3
+  template:
+    spec:
+      # Pod-level security context
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
+        fsGroup: 1001
+        seccompProfile:
+          type: RuntimeDefault
+      
+      containers:
+      - name: web-app
+        image: myregistry/web-app:v1.2.3  # Specific version
+        
+        # Container-level security context
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+            add:
+            - NET_BIND_SERVICE  # Only if binding to port < 1024
+        
+        # Resource limits prevent resource exhaustion
+        resources:
+          limits:
+            memory: "256Mi"
+            cpu: "500m"
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+        
+        # Mount secrets as files
+        volumeMounts:
+        - name: secrets
+          mountPath: /etc/app-secrets
+          readOnly: true
+        - name: tmp
+          mountPath: /tmp
+        - name: cache
+          mountPath: /app/.cache
+      
+      volumes:
+      - name: secrets
+        secret:
+          secretName: app-secrets
+          defaultMode: 0400
+      - name: tmp
+        emptyDir:
+          medium: Memory
+          sizeLimit: 50Mi
+      - name: cache
+        emptyDir:
+          sizeLimit: 100Mi
