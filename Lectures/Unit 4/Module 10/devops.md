@@ -97,3 +97,5 @@ spec: # spec for deployment
     - is a key-value stored
     - Application data is not stored in etcd
 
+# Sealed Secrets
+- SealedSecrets allow you to encrypt secrets to safety store in a public repository
